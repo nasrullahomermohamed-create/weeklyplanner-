@@ -79,6 +79,30 @@
   function tick(){if(!remOn)return;var n=new Date(),nm=n.getHours()*60+n.getMinutes()+n.getSeconds()/60,day=(n.getDay()+6)%7,wk=iso(mondayOf(n));HOURS.forEach(function(h){var ts=store['__t'+h]||dflt(h),tm=parseT(ts),txt=store[wk+'|s-'+day+'-'+h];if(tm===null||!txt||!txt.trim())return;var diff=tm-nm,k=iso(n)+'-'+h+'-'+tm;if(diff<=lead&&diff>lead-5&&!fired[k]){fired[k]=1;alertUser(ts,txt.trim())}})}
   rb.onclick=function(){remOn=!remOn;store.__remind=remOn;save();rbLabel();if(remOn){try{if(window.Notification&&Notification.permission==='default'){Notification.requestPermission()}}catch(e){}toast('Reminders on. Keep this page open so alerts can reach you.');beep()}};
   rbLabel();setInterval(tick,20000);tick();
+  function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+  function fold(l){var o='';while(l.length>73){o+=l.slice(0,73)+'\r\n ';l=l.slice(73)}return o+l}
+  function p2(n){return String(n).padStart(2,'0')}
+  function stamp(d,m){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(Math.floor(m/60))+p2(m%60)+'00'}
+  document.getElementById('ics').onclick=function(){
+    var wk=iso(start),ev=[],n=new Date();
+    var dt=n.getUTCFullYear()+p2(n.getUTCMonth()+1)+p2(n.getUTCDate())+'T'+p2(n.getUTCHours())+p2(n.getUTCMinutes())+p2(n.getUTCSeconds())+'Z';
+    for(var i=0;i<7;i++){
+      var d=new Date(start);d.setDate(d.getDate()+i);
+      HOURS.forEach(function(h){
+        var txt=store[wk+'|s-'+i+'-'+h],tm=parseT(store['__t'+h]||dflt(h));
+        if(!txt||!txt.trim()||tm===null)return;
+        var s=txt.trim(),first=s.split('\n')[0];
+        ev.push(['BEGIN:VEVENT','UID:'+wk+'-'+i+'-'+h+'@weekly-planner','DTSTAMP:'+dt,'DTSTART:'+stamp(d,tm),'DTEND:'+stamp(d,Math.min(tm+30,1439)),'SUMMARY:'+icsEsc(first),'DESCRIPTION:'+icsEsc(s),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(first),'TRIGGER:'+(lead>0?'-PT'+lead+'M':'PT0M'),'END:VALARM','END:VEVENT'].map(fold).join('\r\n'));
+      });
+    }
+    if(!ev.length){toast('Write some tasks first, then tap Add to calendar.');return}
+    var text='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Weekly Planner//EN\r\nCALSCALE:GREGORIAN\r\n'+ev.join('\r\n')+'\r\nEND:VCALENDAR\r\n';
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+    a.download='weekly-planner-'+wk+'.ics';
+    document.body.appendChild(a);a.click();a.remove();
+    toast('Calendar file ready. Open it to add your tasks with alerts.');
+  };
   document.getElementById('pick').onchange=function(e){
     if(e.target.value){var p=e.target.value.split("-");start=mondayOf(new Date(+p[0],+p[1]-1,+p[2]));build()}
   };
