@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7b1e3a">
+<title>Weekly Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Fraunces:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Weekly planner</h1><div id="range" style="opacity:.85"></div></div>
+    <div class="nav">
+      <button id="prev" aria-label="Previous week">Previous</button>
+      <input type="date" id="pick" aria-label="Pick a week">
+      <button id="today">This week</button>
+      <button id="next" aria-label="Next week">Next</button>
+      <label class="lead">Alert <input type="number" id="lead" min="0" max="180" step="1" value="10" aria-label="Minutes before"> min before</label>
+      <button id="remind">Reminders: Off</button>
+      <button id="ics">Add to calendar</button>
+      <button id="print">Print</button>
+    </div>
+  </header>
+
+  <div class="prog"><div class="bar"><span id="barfill"></span></div><span id="progtxt"></span></div>
+  <div class="days" id="days"></div>
+  <div class="scroll"><table id="grid"></table></div>
+
+  <div class="cards">
+    <section class="card"><h2>Goals for the week</h2><div id="goals"></div></section>
+    <section class="card"><h2>Habits</h2><div id="habits"></div></section>
+    <section class="card"><h2>Notes</h2><textarea data-k="notes" aria-label="Notes" placeholder="Ideas, errands, things to remember"></textarea></section>
+    <section class="card"><h2>Motivation and building habits</h2><ol style="margin:0;padding-left:20px;line-height:1.6"><li>Small steps every day beat big efforts once in a while.</li><li>Start tiny: two minutes a day is enough to begin a habit.</li><li>Attach a new habit to something you already do, like breakfast or morning prayer.</li><li>Never miss twice: if you skip a day, simply return the next day.</li><li>Tick your box every day, because each tick is proof of who you are becoming.</li></ol></section>
+  </div>
+  <p class="hint">Tap any time on the left to change it (for example 7:30 AM - 8:30 AM). Everything you type is saved automatically in this browser. Each week keeps its own plan.</p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
